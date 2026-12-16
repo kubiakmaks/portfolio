@@ -1,15 +1,10 @@
-# kubiakmaks.pl
+# Podglądy na kubiakmaks.pl
 
-Static bilingual portfolio.
+GitHub Pages publikuje pliki z katalogu głównego gałęzi `main`. Strona główna jest pusta, a każdy projekt ma własny adres, np. `https://kubiakmaks.pl/moj-projekt/`.
 
-[Open the live site](https://kubiakmaks.pl/)
+1. Utwórz w katalogu głównym folder o krótkiej nazwie, np. `moj-projekt`. Umieść w nim `index.html` i wszystkie potrzebne pliki. Używaj ścieżek względnych, np. `./style.css` zamiast `/style.css`.
+2. Jeśli projekt wymaga budowania, skopiuj do folderu zawartość katalogu wynikowego (np. `dist`), tak aby `index.html` znalazł się bezpośrednio w folderze projektu. Jeśli narzędzie wymaga ustawienia ścieżki bazowej, użyj `/moj-projekt/`.
+3. Na GitHubie wybierz **Add file → Upload files** i prześlij folder projektu do `main`. Możesz też zapisać zmiany lokalnie i wykonać `git push`. Po wdrożeniu w zakładce **Actions** otwórz adres projektu.
+4. Aby usunąć podgląd, usuń folder projektu z `main` i poczekaj na kolejne wdrożenie.
 
-## Local preview
-
-```powershell
-python -m http.server 8000
-```
-
-Open `http://localhost:8000`.
-
-The site has no build step or runtime dependencies. Upload the files directly to any static hosting service.
+Podglądy są publiczne i działają pod wspólną domeną. Kod wszystkich projektów ma ten sam origin (`https://kubiakmaks.pl`) i może m.in. korzystać ze wspólnego `localStorage`. Publikuj tylko zaufane pliki, które mogą być publiczne.
