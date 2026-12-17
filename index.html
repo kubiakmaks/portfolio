@@ -1,9 +1,109 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pl">
 <head>
   <meta charset="utf-8">
-  <meta name="robots" content="noindex">
-  <title>kubiakmaks.pl</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serduszka</title>
+  <style>
+    body { margin: 0; background: white; overflow: hidden; touch-action: none; }
+    #siatka {
+      display: grid;
+      grid-auto-rows: 32px;
+      text-align: center;
+      user-select: none;
+      font: 28px/32px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+    }
+  </style>
 </head>
-<body style="background: #fff"></body>
+<body>
+  <div id="siatka" aria-hidden="true"></div>
+  <script>
+    const siatka = document.getElementById('siatka');
+    const pole = 32;
+    const promien = 2;
+    const grubosc = 1.5;
+    let fale = [];
+    let kolumny, wiersze, kursor;
+    let zolte = new Set();
+
+    function pozycja(event) {
+      return { x: event.clientX / pole - 0.5, y: event.clientY / pole - 0.5 };
+    }
+
+    function rysuj() {
+      const nowe = new Set();
+      function zaznacz({x, y}, r, od = 0) {
+        for (let j = Math.max(0, Math.ceil(y-r)); j <= Math.min(wiersze-1, y+r); j++) {
+          for (let i = Math.max(0, Math.ceil(x-r)); i <= Math.min(kolumny-1, x+r); i++) {
+            const d2 = (i-x)**2 + (j-y)**2;
+            if (d2 >= od*od && d2 <= r*r) nowe.add(siatka.children[j*kolumny+i]);
+          }
+        }
+      }
+      if (kursor) {
+        // Środek wzoru 4 × 4 leży między czterema sercami.
+        const x = Math.floor(kursor.x) + 0.5;
+        const y = Math.floor(kursor.y) + 0.5;
+        zaznacz({x, y}, promien);
+      }
+      for (const fala of fale) zaznacz(fala, fala.r, fala.r - grubosc);
+      for (const serce of zolte) if (!nowe.has(serce)) serce.textContent = '🤍';
+      for (const serce of nowe) if (!zolte.has(serce)) serce.textContent = '💛';
+      zolte = nowe;
+    }
+
+    function animuj(czas) {
+      fale = fale.filter(fala => {
+        fala.r = promien + Math.max(0, czas - fala.start) * 0.024;
+        const dx = Math.max(fala.x, kolumny - 1 - fala.x);
+        const dy = Math.max(fala.y, wiersze - 1 - fala.y);
+        return fala.r - grubosc <= Math.hypot(dx, dy);
+      });
+      rysuj();
+      if (fale.length) requestAnimationFrame(animuj);
+    }
+
+    function ustawKolory(event) {
+      kursor = event && pozycja(event);
+      rysuj();
+    }
+
+    function wypelnij() {
+      kolumny = Math.ceil(innerWidth / pole);
+      wiersze = Math.ceil(innerHeight / pole);
+      siatka.style.gridTemplateColumns = `repeat(${kolumny}, ${pole}px)`;
+      siatka.innerHTML = '<span>🤍</span>'.repeat(kolumny * wiersze);
+      rysuj();
+    }
+
+    let powtarzanie;
+    function wyslijFale() {
+      fale.push({ ...kursor, start: performance.now(), r: promien });
+      if (fale.length === 1) requestAnimationFrame(animuj);
+    }
+
+    function zatrzymaj() {
+      clearInterval(powtarzanie);
+    }
+
+    function opuscPlansze() {
+      zatrzymaj();
+      ustawKolory();
+    }
+
+    wypelnij();
+    window.addEventListener('resize', wypelnij);
+    window.addEventListener('pointermove', ustawKolory);
+    window.addEventListener('pointerdown', event => {
+      zatrzymaj();
+      ustawKolory(event);
+      wyslijFale();
+      powtarzanie = setInterval(wyslijFale, 180);
+    });
+    window.addEventListener('pointerup', zatrzymaj);
+    window.addEventListener('pointercancel', opuscPlansze);
+    document.documentElement.addEventListener('pointerleave', opuscPlansze);
+    window.addEventListener('blur', opuscPlansze);
+  </script>
+</body>
 </html>

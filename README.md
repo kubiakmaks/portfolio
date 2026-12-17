@@ -1,6 +1,6 @@
 # Podglądy na kubiakmaks.pl
 
-GitHub Pages publikuje pliki z katalogu głównego gałęzi `main`. Strona główna jest pusta, a każdy projekt ma własny adres, np. `https://kubiakmaks.pl/moj-projekt/`.
+GitHub Pages publikuje pliki z katalogu głównego gałęzi `main`. Strona główna wyświetla Serduszka. Każdy podgląd ma własny adres, np. `https://kubiakmaks.pl/moj-projekt/`.
 
 1. Utwórz w katalogu głównym folder o krótkiej nazwie, np. `moj-projekt`. Umieść w nim `index.html` i wszystkie potrzebne pliki. Używaj ścieżek względnych, np. `./style.css` zamiast `/style.css`.
 2. Jeśli projekt wymaga budowania, skopiuj do folderu zawartość katalogu wynikowego (np. `dist`), tak aby `index.html` znalazł się bezpośrednio w folderze projektu. Jeśli narzędzie wymaga ustawienia ścieżki bazowej, użyj `/moj-projekt/`.
