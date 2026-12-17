@@ -111,7 +111,8 @@ function setupPlayback(){
   const pointers=new Set()
 
   function sync(){
-    const blocked=paused||hold||!visible||document.hidden||!document.hasFocus()||dialog.open||!mega.hidden||
+    // A visible mobile page can lack focus until the first tap.
+    const blocked=paused||hold||!visible||document.hidden||dialog.open||!mega.hidden||
       keyboard||pointers.size
     if(blocked)progress.pause()
     else if(progress.playState==='finished')showSlide(slide+1,true)
@@ -154,9 +155,11 @@ function setupPlayback(){
   hero.addEventListener('focusin',e=>{keyboard=e.target.matches(':focus-visible');sync()})
   hero.addEventListener('keydown',()=>{keyboard=true;sync()})
   hero.addEventListener('focusout',()=>{keyboard=false;sync()})
-  document.addEventListener('visibilitychange',sync)
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)pointers.clear()
+    sync()
+  })
   window.addEventListener('blur',()=>{pointers.clear();sync()})
-  window.addEventListener('focus',sync)
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting&&entry.intersectionRatio>=.1
     sync()
